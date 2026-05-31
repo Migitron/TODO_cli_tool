@@ -1,3 +1,8 @@
+// task manager CLI tool
+// allows you to add, list, check off [done], delete tasks
+// tasks saved in
+// tasks.json file
+
 package main
 
 import (
