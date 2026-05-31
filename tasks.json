@@ -1,16 +1,6 @@
 [
  {
   "ID": 1,
-  "Description": "OT appointment",
-  "Done": true
- },
- {
-  "ID": 2,
-  "Description": "Do Laundry",
-  "Done": true
- },
- {
-  "ID": 3,
   "Description": "wash dishes",
   "Done": false
  }

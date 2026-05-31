@@ -23,7 +23,7 @@ func main() {
 	// os.Args is a slice of strings containing the command line arguments.
 	// os.Args[0] is the program name.
 	if len(os.Args) < 2 {
-		fmt.Println("Usage: task-cli [add|list|done|delete]")
+		fmt.Println("Usage: go run main.go [add|list|done|delete]")
 		return
 	}
 
