@@ -1,5 +1,5 @@
 // task manager CLI tool
-// allows you to add, list, check off [done], delete tasks
+// allows you to add, list, check off [done], delete tasks, update tasks
 // tasks saved in
 // tasks.json file
 
