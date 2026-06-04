@@ -1,7 +1,17 @@
 [
  {
   "ID": 1,
-  "Description": "wash dishes",
+  "Description": "Vaccum",
+  "Done": false
+ },
+ {
+  "ID": 2,
+  "Description": "Laundry",
+  "Done": false
+ },
+ {
+  "ID": 3,
+  "Description": "Pick Up Meds",
   "Done": false
  }
 ]

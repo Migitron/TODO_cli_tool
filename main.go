@@ -6,10 +6,12 @@
 package main
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 )
 
 // Task represents a todo item.
@@ -25,45 +27,65 @@ var tasks []Task
 
 func main() {
 	loadTasks()
-	// os.Args is a slice of strings containing the command line arguments.
-	// os.Args[0] is the program name.
-	if len(os.Args) < 2 {
-		fmt.Println("Usage: go run main.go [add|list|done|delete]")
-		return
-	}
 
-	command := os.Args[1]
+	for {
+		showTasks()
+		command := getUserInput("\nEnter your choice: ")
 
-	switch command {
-	case "add":
-		if len(os.Args) < 3 {
-			fmt.Println("Please provide a task description.")
+		switch command {
+		case "1":
+			fmt.Println("")
+			listTasks()
+		case "2":
+			fmt.Println("")
+			description := getUserInput("Enter Task Descriptio:")
+			addTask(description)
+			saveTasks()
+		case "3":
+			fmt.Println("")
+			listTasks()
+			idStr := getUserInput("Which Task is completed?") // This is the id of task we want to mark done
+			id, _ := strconv.Atoi(idStr)
+			markDone(id)
+		case "4":
+			fmt.Println("")
+			listTasks()
+			idStr := getUserInput("Enter Task to Delete")
+			id, _ := strconv.Atoi(idStr)
+			deleteTask(id)
+		case "5":
+			fmt.Println("")
+			listTasks()
+			idStr := getUserInput("Which task do you want to update?")
+			id, _ := strconv.Atoi(idStr)
+			update := getUserInput("Update to: ")
+			updateTask(id, update)
+		case "6":
+			fmt.Println("\nExiting the To-Do application.")
 			return
+		default:
+			fmt.Println("\nUnknown command. Please try again: ", command)
 		}
-		description := os.Args[2]
-		addTask(description)
-		saveTasks()
-	case "list":
-		listTasks()
-	case "done":
-		if len(os.Args) < 3 {
-			fmt.Println("Please enter a task ID")
-			return
-		}
-		idStr := os.Args[2] // This is the id of task we want to mark done
-		id, _ := strconv.Atoi(idStr)
-		markDone(id)
-	case "delete":
-		if len(os.Args) < 3 {
-			fmt.Println("Please enter a task ID to delete")
-			return
-		}
-		idStr := os.Args[2]
-		id, _ := strconv.Atoi(idStr)
-		deleteTask(id)
-	default:
-		fmt.Println("Unknown command:", command)
 	}
+}
+
+// Printing out list of Options
+func showTasks() {
+	fmt.Println("\nMenu")
+	fmt.Println("1. Show Tasks")
+	fmt.Println("2. Add Task")
+	fmt.Println("3. Mark Task as Completed")
+	fmt.Println("4. Delete Task")
+	fmt.Println("5. Update Task")
+	fmt.Println("6. Exit")
+}
+
+// funtion that gets the input from the user
+func getUserInput(prompt string) string {
+	reader := bufio.NewReader(os.Stdin) // reader that reads from std input - keyboard
+	fmt.Println(prompt)
+	input, _ := reader.ReadString('\n') // reads user input until enter key is pressed
+	return strings.TrimSpace(input)
 }
 
 func addTask(description string) {
@@ -81,13 +103,13 @@ func listTasks() {
 		fmt.Println("No tasks found.")
 		return
 	}
-	fmt.Println("ID | Description | Done")
+	fmt.Println("ID | Status| Task")
 	for _, t := range tasks {
 		status := " "
 		if t.Done {
 			status = "X"
 		}
-		fmt.Printf("%d [%s] %s  \n", t.ID, status, t.Description)
+		fmt.Printf("%-5d [%-2s]   %s  \n", t.ID, status, t.Description)
 	}
 }
 
@@ -124,8 +146,20 @@ func loadTasks() {
 
 	err = json.Unmarshal(data, &tasks)
 	if err != nil {
-		fmt.Println("Error loading tasks: ", err)
+		fmt.Println("\nError loading tasks: ", err)
 	}
+}
+
+func updateTask(id int, update string) {
+	for i := range tasks {
+		if tasks[i].ID == id {
+			tasks[i].Description = update
+			saveTasks()
+			fmt.Printf("\nTask %s updated\n", tasks[i].Description)
+			return
+		}
+	}
+	fmt.Println("\nTask not found")
 }
 
 func markDone(id int) {
@@ -133,19 +167,12 @@ func markDone(id int) {
 		if tasks[i].ID == id {
 			tasks[i].Done = true
 			saveTasks()
-			fmt.Printf("Task \"%s\" marked as done.\n", tasks[i].Description)
+			fmt.Printf("\nTask \"%s\" marked as done.\n", tasks[i].Description)
 			return
 		}
 	}
-	fmt.Println("Task not found")
+	fmt.Println("\nTask not found")
 }
-
-//  1 tasks = append(tasks[:i], tasks[i+1:]...)
-//     tasks[:i] means "from the start up to (but not including) index i".
-//     tasks[i+1:] means "from index i+1 to the end".
-//     ... (the ellipsis) is the "unpacking" operator. It tells Go to take
-//      every item from the second slice and append them one-by-one to the
-//      first one.
 
 func deleteTask(id int) {
 	for i := range tasks {
@@ -153,11 +180,11 @@ func deleteTask(id int) {
 			tasks = append(tasks[:i], tasks[i+1:]...)
 			reorderTasks()
 			saveTasks()
-			fmt.Printf("Task %d deleted.\n", id)
+			fmt.Printf("\nTask %d deleted.\n", id)
 			return
 		}
 	}
-	fmt.Println("Task not found")
+	fmt.Println("\nTask not found")
 }
 
 func reorderTasks() {
